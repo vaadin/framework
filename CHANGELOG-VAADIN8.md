@@ -41,7 +41,7 @@
   
   To disable the check (and resulting logging), define the system property `noFinalFieldMutationWarning` before Vaadin Framework is loaded (e.g. via the command line). Most users should not need to touch this.
 
-* Removed runtime license check and logging introduced in [Vaadin 8.31.0](#vaadin-8.31.0)
+* Removed runtime license check and logging introduced in [Vaadin 8.31.0](#vaadin-8310)
 
   Due to multiple reports of problems when shipping applications built with Vaadin stemming from the license checker logging a non-fatal error on startup, the production mode license check and resulting error message have been removed.
 
