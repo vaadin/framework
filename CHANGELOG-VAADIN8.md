@@ -1,5 +1,50 @@
 # Vaadin 8 extended maintenance version changelog
 
+## Vaadin 8.33.0
+
+* Added support for Liferay DXP 2026.Q1 (Jakarta Servlet 6.0, Portlet 4.0)
+
+  Adds new packages `liferay-integration-jakarta` and `portlet-jakarta`.
+  OSGi deployment requires loading the following packages:
+
+  1. `vaadin-shared`
+  2. `vaadin-server-mpr-jakarta`
+  3. `vaadin-themes` and `vaadin-client-compiled` (or your own theme and widgetset bundles)
+  4. `vaadin-portlet-jakarta`
+  5. `vaadin-liferay-integration-jakarta`
+
+  Portlet component properties must use the `jakarta.portlet.*` names, e.g. `jakarta.portlet.name` and `jakarta.portlet.display-name`.
+
+  Push is not supported for this use case.
+
+* Improved dependency version convergence validation
+
+  New tooling in the Vaadin Framework CI pipeline ensures that artifacts declared in `vaadin-bom` match artifact versions in use in the framework. This should alleviate version confusion and resulting functional uncertainty in customer applications where the first resolved or loaded version of any given artifact wins.
+
+  Addresses [issue #12690](https://github.com/vaadin/framework/issues/12690).
+
+* Updated Push to not use the `unload` JavaScript event, replacing it with `pagehide` instead.
+
+  [Google Chrome has been deprecating](https://developer.chrome.com/docs/web-platform/deprecating-unload) the [`unload` event](https://developer.mozilla.org/en-US/docs/Web/API/Window/unload_event) aggressively in recent versions, necessitating the updating of various parts of the Vaadin client-side implementation to use alternative events, in this case [`pagehide`](https://developer.mozilla.org/en-US/docs/Web/API/Window/pagehide_event).
+
+  This stops Chrome from complaining about the usage of `unload` and, in many cases, stops it from not firing the event at all and preventing Push connections from terminating efficiently.
+
+  GWT will still internally hook to `unload`, meaning that the complaint in Chrome Dev Tools will not yet be completely eliminated, but Push connections should now close reliably.
+
+* Added a feature for detecting and warning about [JEP 500](https://openjdk.org/jeps/500) violations
+
+  JEP 500 prohibits mutation of final fields after initialization through deep reflection. This is functionality that has been outside Java specification, but nothing has prevented it previously. Starting with Vaadin 8.33.0 and 7.7.56, the `ReflectTools` utility in Vaadin Framework performs an extra check to detect potential violations of JEP 500 and logs a warning when detected in order to give application developers a chance to fix their code before moving to a version of Java that refuses the operation by default.
+
+  This check should not incur any noticable runtime overhead.
+
+  In practice this means that objects accessed through `FieldGroup` and `Binder` may get noisy in case your code violates object finality rules.
+  
+  To disable the check (and resulting logging), define the system property `noFinalFieldMutationWarning` before Vaadin Framework is loaded (e.g. via the command line). Most users should not need to touch this.
+
+* Removed runtime license check and logging introduced in 8.31.0
+
+  Due to multiple reports of problems when shipping applications built with Vaadin stemming from the license checker logging a non-fatal error on startup, the production mode license check and resulting error message have been removed.
+
 ## Vaadin 8.32.3
 
 * Added support for runtime licenses, aka. Distribution Keys, which will allow you to distribute a Vaadin application built with an Extended Maintenance version without having to expose a developer key.
