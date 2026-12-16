@@ -1,5 +1,20 @@
 # Vaadin 7 extended maintenance version changelog
 
+## Vaadin 7.7.57
+
+* Removed runtime license check and logging introduced in Vaadin 7.7.52.
+
+  Due to multiple reports of problems when shipping applications built with Vaadin stemming from the license checker logging a non-fatal error on startup, the production mode license check and resulting error message have been removed.
+
+* Updated Push to not use the `unload` JavaScript event, replacing it with `pagehide` instead.
+
+  [Google Chrome has been deprecating](https://developer.chrome.com/docs/web-platform/deprecating-unload) the [`unload` event](https://developer.mozilla.org/en-US/docs/Web/API/Window/unload_event) aggressively in recent versions, necessitating the updating of various parts of the Vaadin client-side implementation to use alternative events, in this case [`pagehide`](https://developer.mozilla.org/en-US/docs/Web/API/Window/pagehide_event).
+
+  This stops Chrome from complaining about the usage of `unload` and, in many cases, stops it from not firing the event at all and preventing Push connections from terminating efficiently.
+
+  GWT will still internally hook to `unload`, meaning that the complaint in Chrome Dev Tools will not yet be completely eliminated, but Push connections should now close reliably.
+
+
 ## Vaadin 7.7.56
 
 * The framework will now ignore the disconnect of stale push resources after reconnect. This means that the Push connection will properly re-establish itself after a network interruption.
